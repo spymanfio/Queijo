@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a5c2e" />
+  <title>Calculadora de Queijo Fresco</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 480px;
+      margin: 20px auto;
+      padding: 0 16px;
+      background: #f4f6f4;
+      color: #1f2922;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+    h1 {
+      font-size: 21px;
+      margin: 0;
+      color: #164a24;
+    }
+    .status {
+      font-size: 12px;
+      color: #4f6354;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      font-size: 18px;
+      border: 1px solid #c5cfc7;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid #1a5c2e;
+      border-color: #1a5c2e;
+    }
+    .card {
+      margin-top: 22px;
+      padding: 18px;
+      background: #fff;
+      border: 1px solid #d5ded7;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .item {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eee;
+    }
+    .item:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+    .rotulo {
+      font-size: 14px;
+      color: #555;
+      font-weight: 600;
+    }
+    .valor {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a5c2e;
+      margin: 2px 0;
+    }
+    .sub {
+      font-size: 13px;
+      color: #666;
+    }
+    details {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #444;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #1a5c2e;
+    }
+    .btn-install {
+      display: none;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: #1a5c2e;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icon.svg" alt="Ícone Queijo" />
+    <div>
+      <h1>Calculadora de Queijo Fresco</h1>
+      <div class="status" id="statusOffline">Modo offline pronto</div>
+    </div>
+  </header>
+
+  <label for="litros">Quantidade de leite (Litros)</label>
+  <input id="litros" type="number" inputmode="decimal" min="0" step="0.5" value="35" />
+
+  <div class="card">
+    <div class="item">
+      <div class="rotulo">Sal branco necessário:</div>
+      <div class="valor" id="outSal">500 g</div>
+      <div class="sub" id="subSal">~33 colheres de sopa rasas (base: 500 g / 35 L)</div>
+    </div>
+    <div class="item">
+      <div class="rotulo">Coalho líquido necessário:</div>
+      <div class="valor" id="outCoalho">28,0 ml</div>
+      <div class="sub" id="subCoalho">Base: 8 ml para cada 10 L</div>
+    </div>
+  </div>
+
+  <button id="btnInstall" class="btn-install" type="button">Instalar aplicativo no celular</button>
+
+  <details>
+    <summary>Ajustar receita ou marca do coalho</summary>
+
+    <label for="coalhoModo">Medida do coalho (Estrela / HA-LA)</label>
+    <select id="coalhoModo">
+      <option value="8" selected>Padrão — 8 ml por 10 L</option>
+      <option value="6">Receita alternativa — 6 ml por 10 L</option>
+      <option value="custom">Outra medida (ml por 10 L)</option>
+    </select>
+
+    <div id="customCoalhoBox" style="display:none;">
+      <label for="customCoalho">Quantos ml para cada 10 litros?</label>
+      <input id="customCoalho" type="number" inputmode="decimal" min="0" step="0.5" value="8" />
+    </div>
+
+    <label for="salPor35L">Base de sal para 35 litros (gramas)</label>
+    <input id="salPor35L" type="number" inputmode="decimal" min="0" step="10" value="500" />
+  </details>
+
+  <script>
+    const elLitros = document.getElementById('litros');
+    const elCoalhoModo = document.getElementById('coalhoModo');
+    const elCustomBox = document.getElementById('customCoalhoBox');
+    const elCustomCoalho = document.getElementById('customCoalho');
+    const elSal35L = document.getElementById('salPor35L');
+
+    const outSal = document.getElementById('outSal');
+    const subSal = document.getElementById('subSal');
+    const outCoalho = document.getElementById('outCoalho');
+    const subCoalho = document.getElementById('subCoalho');
+
+    function fmt(num, casas) {
+      return num.toFixed(casas).replace('.', ',');
+    }
+
+    function calcular() {
+      const litros = Math.max(0, parseFloat(elLitros.value) || 0);
+      const isCustom = elCoalhoModo.value === 'custom';
+      elCustomBox.style.display = isCustom ? 'block' : 'none';
+
+      const mlPor10L = isCustom
+        ? Math.max(0, parseFloat(elCustomCoalho.value) || 0)
+        : Math.max(0, parseFloat(elCoalhoModo.value) || 0);
+
+      const salPor35L = Math.max(0, parseFloat(elSal35L.value) || 0);
+
+      const totalSal = (litros / 35) * salPor35L;
+      const colheresSopa = totalSal / 15;
+      const totalCoalho = (litros / 10) * mlPor10L;
+
+      outSal.textContent = `${fmt(totalSal, 0)} g`;
+      subSal.textContent = `~${fmt(colheresSopa, 1)} colheres de sopa rasas (base: ${fmt(salPor35L, 0)} g / 35 L)`;
+
+      outCoalho.textContent = `${fmt(totalCoalho, 1)} ml`;
+      subCoalho.textContent = `Base: ${fmt(mlPor10L, 1)} ml para cada 10 L`;
+    }
+
+    [elLitros, elCoalhoModo, elCustomCoalho, elSal35L].forEach(el => {
+      el.addEventListener('input', calcular);
+      el.addEventListener('change', calcular);
+    });
+    calcular();
+
+    // Service Worker para funcionamento offline
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Botão de instalação (Android / Chrome)
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+  </script>
+</body>
+</html>

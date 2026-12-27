@@ -1,0 +1,19 @@
+{
+  "name": "Calculadora de Queijo Fresco",
+  "short_name": "Queijo Fresco",
+  "description": "Calcula sal branco e coalho líquido por litro de leite.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f4",
+  "theme_color": "#1a5c2e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
