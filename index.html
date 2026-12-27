@@ -12,7 +12,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 480px;
       margin: 20px auto;
-      padding: 0 16px;
+      padding: 0 16px 32px;
       background: #f4f6f4;
       color: #1f2922;
     }
@@ -56,8 +56,34 @@
       outline: 2px solid #1a5c2e;
       border-color: #1a5c2e;
     }
+    .atalhos {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 2px 4px;
+      scrollbar-width: none;
+    }
+    .atalhos::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 20px;
+      border: 1px solid #b8c9bc;
+      background: #fff;
+      color: #1a5c2e;
+      cursor: pointer;
+    }
+    .chip.ativo {
+      background: #1a5c2e;
+      color: #fff;
+      border-color: #1a5c2e;
+    }
     .card {
-      margin-top: 22px;
+      margin-top: 18px;
       padding: 18px;
       background: #fff;
       border: 1px solid #d5ded7;
@@ -85,12 +111,23 @@
       color: #1a5c2e;
       margin: 2px 0;
     }
+    .valor-lucro {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0d6832;
+      margin: 2px 0;
+    }
     .sub {
       font-size: 13px;
       color: #666;
+      line-height: 1.4;
     }
     details {
       margin-top: 18px;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid #d5ded7;
+      border-radius: 10px;
       font-size: 14px;
       color: #444;
     }
@@ -98,6 +135,16 @@
       cursor: pointer;
       font-weight: 600;
       color: #1a5c2e;
+    }
+    .secao-config {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+      font-size: 13px;
+      font-weight: 700;
+      color: #164a24;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
     .btn-install {
       display: none;
@@ -126,23 +173,34 @@
   <label for="litros">Quantidade de leite (Litros)</label>
   <input id="litros" type="number" inputmode="decimal" min="0" step="0.5" value="35" />
 
+  <div class="atalhos" id="barraAtalhos" aria-label="Atalhos de litros"></div>
+
   <div class="card">
     <div class="item">
       <div class="rotulo">Sal branco necessário:</div>
       <div class="valor" id="outSal">500 g</div>
       <div class="sub" id="subSal">~33,3 colheres de sopa rasas (base: 500 g / 35 L)</div>
     </div>
+
     <div class="item">
       <div class="rotulo">Coalho líquido necessário:</div>
       <div class="valor" id="outCoalho">28,0 ml</div>
       <div class="sub" id="subCoalho">~3,1 tampinhas (3 tampinhas + ~1,0 ml) • base: 8,0 ml / 10 L</div>
+    </div>
+
+    <div class="item">
+      <div class="rotulo">Lucro livre estimado (sal e coalho descontados):</div>
+      <div class="valor-lucro" id="outLucro">R$ 113,49</div>
+      <div class="sub" id="subLucro">Produção: ~3,89 kg • Venda: R$ 116,67 • Insumos: R$ 3,18</div>
     </div>
   </div>
 
   <button id="btnInstall" class="btn-install" type="button">Instalar aplicativo no celular</button>
 
   <details>
-    <summary>Ajustar receita ou marca do coalho</summary>
+    <summary>Ajustar receita, rendimento e custos</summary>
+
+    <div class="secao-config">Receita</div>
 
     <label for="coalhoModo">Medida do coalho (Estrela / HA-LA)</label>
     <select id="coalhoModo">
@@ -161,27 +219,77 @@
 
     <label for="salPor35L">Base de sal para 35 litros (gramas)</label>
     <input id="salPor35L" type="number" inputmode="decimal" min="0" step="10" value="500" />
+
+    <div class="secao-config">Rendimento e Lucro</div>
+
+    <label for="litrosPorKg">Quantos litros de leite para 1 kg de queijo?</label>
+    <input id="litrosPorKg" type="number" inputmode="decimal" min="1" step="0.5" value="9" />
+
+    <label for="precoKg">Preço de venda do queijo (R$ / kg)</label>
+    <input id="precoKg" type="number" inputmode="decimal" min="0" step="1" value="30" />
+
+    <label for="precoSalKg">Custo do sal branco (R$ / kg)</label>
+    <input id="precoSalKg" type="number" inputmode="decimal" min="0" step="0.5" value="3" />
+
+    <label for="precoCoalhoFrasco">Custo do frasco de coalho 200 ml (R$)</label>
+    <input id="precoCoalhoFrasco" type="number" inputmode="decimal" min="0" step="0.5" value="12" />
   </details>
 
   <script>
+    const OPCOES_LITROS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 75, 100];
+
     const elLitros = document.getElementById('litros');
+    const barraAtalhos = document.getElementById('barraAtalhos');
     const elCoalhoModo = document.getElementById('coalhoModo');
     const elCustomBox = document.getElementById('customCoalhoBox');
     const elCustomCoalho = document.getElementById('customCoalho');
     const elMlTampa = document.getElementById('mlPorTampa');
     const elSal35L = document.getElementById('salPor35L');
 
+    const elLitrosPorKg = document.getElementById('litrosPorKg');
+    const elPrecoKg = document.getElementById('precoKg');
+    const elPrecoSalKg = document.getElementById('precoSalKg');
+    const elPrecoCoalhoFrasco = document.getElementById('precoCoalhoFrasco');
+
     const outSal = document.getElementById('outSal');
     const subSal = document.getElementById('subSal');
     const outCoalho = document.getElementById('outCoalho');
     const subCoalho = document.getElementById('subCoalho');
+    const outLucro = document.getElementById('outLucro');
+    const subLucro = document.getElementById('subLucro');
 
     function fmt(num, casas) {
       return num.toFixed(casas).replace('.', ',');
     }
 
+    function fmtMoeda(num) {
+      return 'R$ ' + num.toFixed(2).replace('.', ',');
+    }
+
+    // Cria os botões deslizáveis de litros
+    OPCOES_LITROS.forEach(qtd => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = `${qtd} L`;
+      btn.dataset.valor = qtd;
+      btn.addEventListener('click', () => {
+        elLitros.value = qtd;
+        calcular();
+      });
+      barraAtalhos.appendChild(btn);
+    });
+
+    function atualizarChips(litrosAtual) {
+      document.querySelectorAll('.chip').forEach(btn => {
+        btn.classList.toggle('ativo', parseFloat(btn.dataset.valor) === litrosAtual);
+      });
+    }
+
     function calcular() {
       const litros = Math.max(0, parseFloat(elLitros.value) || 0);
+      atualizarChips(litros);
+
       const isCustom = elCoalhoModo.value === 'custom';
       elCustomBox.style.display = isCustom ? 'block' : 'none';
 
@@ -208,9 +316,28 @@
         ? ` (${tampasInteiras} ${tampasInteiras === 1 ? 'tampinha' : 'tampinhas'} + ~${fmt(sobraMl, 1)} ml)`
         : '';
       subCoalho.textContent = `~${fmt(tampinhas, 1)} tampinhas${dicaTampa} • base: ${fmt(mlPor10L, 1)} ml / 10 L`;
+
+      // Cálculo de rendimento e lucro livre
+      const litrosPorKg = Math.max(1, parseFloat(elLitrosPorKg.value) || 9);
+      const precoKg = Math.max(0, parseFloat(elPrecoKg.value) || 0);
+      const precoSalKg = Math.max(0, parseFloat(elPrecoSalKg.value) || 0);
+      const precoCoalhoFrasco = Math.max(0, parseFloat(elPrecoCoalhoFrasco.value) || 0);
+
+      const kgQueijo = litros / litrosPorKg;
+      const vendaBruta = kgQueijo * precoKg;
+      const custoSal = (totalSal / 1000) * precoSalKg;
+      const custoCoalho = (totalCoalho / 200) * precoCoalhoFrasco;
+      const custoInsumos = custoSal + custoCoalho;
+      const lucroLivre = vendaBruta - custoInsumos;
+
+      outLucro.textContent = fmtMoeda(lucroLivre);
+      subLucro.textContent = `Queijo: ~${fmt(kgQueijo, 2)} kg • Venda: ${fmtMoeda(vendaBruta)} • Sal+Coalho: ${fmtMoeda(custoInsumos)}`;
     }
 
-    [elLitros, elCoalhoModo, elCustomCoalho, elMlTampa, elSal35L].forEach(el => {
+    [
+      elLitros, elCoalhoModo, elCustomCoalho, elMlTampa, elSal35L,
+      elLitrosPorKg, elPrecoKg, elPrecoSalKg, elPrecoCoalhoFrasco
+    ].forEach(el => {
       el.addEventListener('input', calcular);
       el.addEventListener('change', calcular);
     });
