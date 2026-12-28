@@ -318,7 +318,7 @@
       subCoalho.textContent = `~${fmt(tampinhas, 1)} tampinhas${dicaTampa} • base: ${fmt(mlPor10L, 1)} ml / 10 L`;
 
       // Cálculo de rendimento e lucro livre
-      const litrosPorKg = Math.max(1, parseFloat(elLitrosPorKg.value) || 9);
+      const litrosPorKg = Math.max(1, parseFloat(elLitrosPorKg.value) || 7);
       const precoKg = Math.max(0, parseFloat(elPrecoKg.value) || 0);
       const precoSalKg = Math.max(0, parseFloat(elPrecoSalKg.value) || 0);
       const precoCoalhoFrasco = Math.max(0, parseFloat(elPrecoCoalhoFrasco.value) || 0);
