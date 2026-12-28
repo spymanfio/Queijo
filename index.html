@@ -190,8 +190,8 @@
 
     <div class="item">
       <div class="rotulo">Lucro livre estimado (sal e coalho descontados):</div>
-      <div class="valor-lucro" id="outLucro">R$ 113,49</div>
-      <div class="sub" id="subLucro">Produção: ~3,89 kg • Venda: R$ 116,67 • Insumos: R$ 3,18</div>
+      <div class="valor-lucro" id="outLucro">R$ 191,27</div>
+      <div class="sub" id="subLucro">Queijo: ~5,56 kg • Venda: R$ 194,44 • Sal+Coalho: R$ 3,18</div>
     </div>
   </div>
 
@@ -223,10 +223,10 @@
     <div class="secao-config">Rendimento e Lucro</div>
 
     <label for="litrosPorKg">Quantos litros de leite para 1 kg de queijo?</label>
-    <input id="litrosPorKg" type="number" inputmode="decimal" min="1" step="0.5" value="9" />
+    <input id="litrosPorKg" type="number" inputmode="decimal" min="1" step="0.1" value="6.3" />
 
-    <label for="precoKg">Preço de venda do queijo (R$ / kg)</label>
-    <input id="precoKg" type="number" inputmode="decimal" min="0" step="1" value="30" />
+    <label for="precoKg">Preço médio de venda do queijo (R$ / kg)</label>
+    <input id="precoKg" type="number" inputmode="decimal" min="0" step="1" value="35" />
 
     <label for="precoSalKg">Custo do sal branco (R$ / kg)</label>
     <input id="precoSalKg" type="number" inputmode="decimal" min="0" step="0.5" value="3" />
@@ -266,7 +266,6 @@
       return 'R$ ' + num.toFixed(2).replace('.', ',');
     }
 
-    // Cria os botões deslizáveis de litros
     OPCOES_LITROS.forEach(qtd => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -317,8 +316,7 @@
         : '';
       subCoalho.textContent = `~${fmt(tampinhas, 1)} tampinhas${dicaTampa} • base: ${fmt(mlPor10L, 1)} ml / 10 L`;
 
-      // Cálculo de rendimento e lucro livre
-      const litrosPorKg = Math.max(1, parseFloat(elLitrosPorKg.value) || 7);
+      const litrosPorKg = Math.max(1, parseFloat(elLitrosPorKg.value) || 6.3);
       const precoKg = Math.max(0, parseFloat(elPrecoKg.value) || 0);
       const precoSalKg = Math.max(0, parseFloat(elPrecoSalKg.value) || 0);
       const precoCoalhoFrasco = Math.max(0, parseFloat(elPrecoCoalhoFrasco.value) || 0);
