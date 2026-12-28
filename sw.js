@@ -1,4 +1,4 @@
-const CACHE_NAME = 'queijo-fresco-v3';
+const CACHE_NAME = 'queijo-fresco-v5';
 const ASSETS = [
   './',
   './index.html',
